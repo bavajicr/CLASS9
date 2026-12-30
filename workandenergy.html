@@ -497,7 +497,7 @@ function rbSubmitQuiz() {
   document.getElementById("rb-res-score").textContent = "Score: " + score + " / " + total + " (" + pct + "%)";
 
   var certBtn = document.getElementById("rb-btn-cert");
-  if (pct > 50) certBtn.classList.remove("rb-hidden");
+  if (pct > 49) certBtn.classList.remove("rb-hidden");
   else certBtn.classList.add("rb-hidden");
 
   var rev = document.getElementById("rb-review-container");

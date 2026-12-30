@@ -1,0 +1,606 @@
+<div id="rb-quiz-wrapper">
+<style type="text/css">
+  #rb-quiz-wrapper {
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 750px;
+    margin: 15px auto;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    overflow: hidden;
+    border: 2px solid #1a73e8;
+    color: #222222;
+    line-height: 1.5;
+    box-sizing: border-box;
+  }
+  #rb-quiz-wrapper * { box-sizing: border-box; }
+  .rb-header {
+    background: #1a73e8;
+    color: #ffffff;
+    padding: 18px 15px;
+    text-align: center;
+  }
+  .rb-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 21px;
+    color: #ffffff;
+    font-weight: bold;
+  }
+  .rb-teacher {
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 6px 12px;
+    border-radius: 5px;
+    display: inline-block;
+    font-weight: bold;
+    color: #ffffff;
+  }
+  .rb-body { padding: 18px; }
+  .rb-hidden { display: none !important; }
+  .rb-topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .rb-topic-card {
+    background: #f4f8ff;
+    border: 1px solid #b8d4ff;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .rb-topic-card:hover { background: #e3eeff; }
+  .rb-topic-card h3 { margin: 0 0 6px 0; font-size: 15px; color: #0d47a1; }
+  .rb-topic-card p { margin: 0; font-size: 13px; color: #555555; }
+  .rb-form-group { margin-bottom: 14px; }
+  .rb-form-group label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; color: #222; }
+  .rb-form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 15px;
+    background: #fff;
+    color: #222;
+  }
+  .rb-status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rb-timer { color: #d93025; }
+  .rb-score-live { color: #188038; }
+  .rb-q-text { font-size: 17px; font-weight: bold; margin-bottom: 14px; color: #111; }
+  .rb-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 2px solid #d0d7de;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 15px;
+    color: #222222;
+  }
+  .rb-option:hover:not(:disabled) { background: #eef4ff; border-color: #1a73e8; }
+  .rb-option.correct { background: #e6f4ea !important; border-color: #188038 !important; color: #137333 !important; font-weight: bold; }
+  .rb-option.wrong { background: #fce8e6 !important; border-color: #d93025 !important; color: #c5221f !important; font-weight: bold; }
+  .rb-option:disabled { cursor: default; }
+  .rb-feedback { padding: 10px 14px; border-radius: 6px; margin: 10px 0; font-weight: bold; font-size: 14px; }
+  .rb-feedback.ok { background: #e6f4ea; color: #137333; border: 1px solid #a8dab5; }
+  .rb-feedback.bad { background: #fce8e6; color: #c5221f; border: 1px solid #f5c6c2; }
+  .rb-nav { display: flex; justify-content: space-between; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
+  .rb-btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #1a73e8;
+    color: #ffffff;
+  }
+  .rb-btn:hover { background: #0d47a1; }
+  .rb-btn:disabled { background: #b0c4de; cursor: not-allowed; }
+  .rb-btn-secondary { background: #5f6368; }
+  .rb-btn-secondary:hover { background: #3c4043; }
+  .rb-btn-success { background: #188038; }
+  .rb-btn-success:hover { background: #0f5c28; }
+  .rb-review-item { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 10px; font-size: 14px; }
+  .rb-review-item.r-correct { border-left: 5px solid #188038; background: #f6fcf7; }
+  .rb-review-item.r-wrong { border-left: 5px solid #d93025; background: #fdf6f6; }
+  .rb-review-item.r-skip { border-left: 5px solid #f29900; background: #fffbf2; }
+  .rb-footer {
+    text-align: center;
+    padding: 10px;
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    font-size: 12px;
+    color: #444444;
+    font-weight: bold;
+  }
+</style>
+
+<div class="rb-header">
+  <h2>Work and Energy – Interactive Quiz Cards</h2>
+  <div class="rb-teacher">C.RASOOL BAVAJI, S.A.(P.S.), ZPHS, MADANAPALLE, ANNAMAYYA DISTRICT</div>
+</div>
+
+<div class="rb-body">
+  <div id="rb-screen-topics">
+    <p style="font-size: 15px; font-weight: bold; margin-top: 0px; text-align: center;">Select a Topic Below to Start the Quiz</p>
+    <div class="rb-topic-grid" id="rb-topic-list"></div>
+  </div>
+
+  <div class="rb-hidden" id="rb-screen-login">
+    <h3 id="rb-selected-topic-title" style="color: #0d47a1; margin-top: 0px;"></h3>
+    <div class="rb-form-group">
+      <label>Student Name *</label>
+      <input id="rb-student-name" type="text" />
+    </div>
+    <div class="rb-form-group">
+      <label>District *</label>
+      <input id="rb-student-district" type="text" />
+    </div>
+    <div class="rb-nav">
+      <button class="rb-btn rb-btn-secondary" onclick="rbShowTopics()" type="button">Back</button>
+      <button class="rb-btn" onclick="rbStartQuiz()" type="button">Start Quiz</button>
+    </div>
+  </div>
+
+  <div class="rb-hidden" id="rb-screen-quiz">
+    <div class="rb-status-bar">
+      <span id="rb-q-progress">Q: 1/10</span>
+      <span class="rb-score-live" id="rb-live-score">Score: 0</span>
+      <span class="rb-timer" id="rb-timer">Time: 30s</span>
+    </div>
+    <div class="rb-q-text" id="rb-q-text"></div>
+    <div id="rb-options-container"></div>
+    <div class="rb-feedback rb-hidden" id="rb-feedback-box"></div>
+    <div class="rb-nav">
+      <button class="rb-btn rb-btn-secondary" id="rb-btn-prev" onclick="rbPrevQuestion()" type="button">Previous</button>
+      <button class="rb-btn" id="rb-btn-next" onclick="rbNextQuestion()" type="button">Next</button>
+      <button class="rb-btn rb-btn-success rb-hidden" id="rb-btn-submit" onclick="rbSubmitQuiz()" type="button">Submit Quiz</button>
+    </div>
+  </div>
+
+  <div class="rb-hidden" id="rb-screen-result">
+    <div style="background: rgb(244, 248, 255); border-radius: 8px; margin-bottom: 15px; padding: 12px; text-align: center;">
+      <h3 style="color: #0d47a1; margin: 0px 0px 6px;">Quiz Completed!</h3>
+      <p id="rb-res-student" style="font-weight: bold; margin: 4px 0px;"></p>
+      <p id="rb-res-score" style="color: #188038; font-size: 20px; font-weight: bold; margin: 8px 0px;"></p>
+      <p id="rb-sync-status" style="color: #555555; font-size: 12px;"></p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px;">
+        <button class="rb-btn rb-btn-success rb-hidden" id="rb-btn-cert" onclick="rbDownloadCertificate()" type="button">Download Certificate</button>
+        <button class="rb-btn rb-btn-secondary" onclick="rbShowTopics()" type="button">Take Another Quiz</button>
+      </div>
+    </div>
+    <h4 style="margin: 10px 0px;">Your Responses Review:</h4>
+    <div id="rb-review-container"></div>
+  </div>
+</div>
+
+<div class="rb-footer">
+  C.RASOOL BAVAJI, S.A.(P.S.), ZPHS, MADANAPALLE, ANNAMAYYA DISTRICT
+</div>
+
+<canvas height="600" id="rb-cert-canvas" style="display: none;" width="900"></canvas>
+
+<script type="text/javascript">
+/*<![CDATA[*/
+var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwYoNizeT_S2Bn_otBkgDzGzlph7GId9CorJg-EYwPCjkY5_N9UmFrGt_9V59JJ1LXl3Q/exec";
+
+var rbQuizData = [
+  {
+    id: "work",
+    title: "1. Scientific Concept of Work",
+    questions: [
+      { q: "What two conditions must be satisfied for work to be done in science?", opts: ["Force acts and object is displaced", "Force acts and object stays still", "Energy is spent without motion", "Object is heavy and stationary"], ans: 0 },
+      { q: "What is the formula for work done (W) when force (F) acts in the direction of displacement (s)?", opts: ["W = F / s", "W = F + s", "W = F × s", "W = s / F"], ans: 2 },
+      { q: "What is the SI unit of work?", opts: ["Watt (W)", "Joule (J)", "Newton (N)", "Pascal (Pa)"], ans: 1 },
+      { q: "1 joule (1 J) is equal to:", opts: ["1 N / 1 m", "1 N × 1 m", "1 kg × 1 m/s", "1 J/s"], ans: 1 },
+      { q: "Kamali reads books and prepares for exams, spending lots of energy. Scientifically, how much work is done on the books?", opts: ["Very large", "Negative", "Very little or zero", "Infinite"], ans: 2 },
+      { q: "If a person pushes a huge rock and it does not move, the work done on the rock is:", opts: ["Positive", "Negative", "Zero", "Maximum"], ans: 2 },
+      { q: "A force of 5 N displaces an object by 2 m in the direction of force. What is the work done?", opts: ["7 J", "2.5 J", "10 J", "3 J"], ans: 2 },
+      { q: "When force acts opposite to the direction of displacement (angle 180°), the work done is:", opts: ["Positive", "Negative", "Zero", "Doubled"], ans: 1 },
+      { q: "A porter lifts 15 kg luggage to 1.5 m height (g = 10 m/s²). What is the work done on the luggage?", opts: ["22.5 J", "150 J", "225 J", "300 J"], ans: 2 },
+      { q: "A force of 7 N displaces an object by 8 m in the direction of force. What is the work done?", opts: ["15 J", "56 J", "1.14 J", "48 J"], ans: 1 },
+      { q: "A pair of bullocks exerts a force of 140 N on a plough over a 15 m field. Work done is:", opts: ["210 J", "2100 J", "155 J", "1400 J"], ans: 1 },
+      { q: "Work has:", opts: ["Both magnitude and direction", "Only magnitude and no direction", "Only direction", "Neither magnitude nor direction"], ans: 1 }
+    ]
+  },
+  {
+    id: "energy",
+    title: "2. Energy & Forms of Energy",
+    questions: [
+      { q: "What is the biggest natural source of energy for us?", opts: ["Coal", "The Sun", "Wind", "Electricity"], ans: 1 },
+      { q: "An object having a capability to do work is said to possess:", opts: ["Power", "Force", "Energy", "Velocity"], ans: 2 },
+      { q: "When an object does work on another object, what happens to its energy?", opts: ["It gains energy", "It loses energy", "Energy vanishes", "No change"], ans: 1 },
+      { q: "The SI unit of energy is:", opts: ["Watt", "Joule", "Newton", "Meter"], ans: 1 },
+      { q: "1 kilojoule (1 kJ) equals:", opts: ["100 J", "1000 J", "10 J", "10,000 J"], ans: 1 },
+      { q: "Mechanical energy is the sum of:", opts: ["Heat and light energy", "Potential and kinetic energy", "Chemical and electrical energy", "Solar and wind energy"], ans: 1 },
+      { q: "The unit of energy 'joule' is named after which physicist?", opts: ["James Watt", "Isaac Newton", "James Prescott Joule", "Albert Einstein"], ans: 2 },
+      { q: "Which of the following is NOT listed as a form of energy in the chapter?", opts: ["Heat energy", "Chemical energy", "Light energy", "Friction energy"], ans: 3 }
+    ]
+  },
+  {
+    id: "kinetic",
+    title: "3. Kinetic Energy",
+    questions: [
+      { q: "The energy possessed by an object due to its motion is called:", opts: ["Potential energy", "Kinetic energy", "Thermal energy", "Nuclear energy"], ans: 1 },
+      { q: "What is the formula for kinetic energy (Ek) of an object of mass m moving with velocity v?", opts: ["mgh", "mv", "½ mv²", "mv²"], ans: 2 },
+      { q: "Which of the following possesses kinetic energy?", opts: ["A stationary rock", "A stretched rubber band", "A speeding car", "A book resting on a table"], ans: 2 },
+      { q: "If an object of mass 15 kg moves with a uniform velocity of 4 m/s, its kinetic energy is:", opts: ["60 J", "120 J", "240 J", "30 J"], ans: 1 },
+      { q: "What is the kinetic energy of an object at rest (velocity = 0)?", opts: ["Maximum", "1 J", "Zero", "Depends on mass"], ans: 2 },
+      { q: "The kinetic energy of an object is 25 J at 5 m/s. What will it be if its velocity is doubled?", opts: ["50 J", "100 J", "125 J", "75 J"], ans: 1 },
+      { q: "If the velocity of a moving object is tripled (3x), its kinetic energy becomes:", opts: ["3 times", "6 times", "9 times", "27 times"], ans: 2 },
+      { q: "Work done on an object starting from rest (u = 0) equals:", opts: ["Change in potential energy", "Change in kinetic energy", "Power × mass", "Force / time"], ans: 1 },
+      { q: "As the speed of a moving body increases, its kinetic energy:", opts: ["Decreases", "Remains constant", "Increases", "Becomes negative"], ans: 2 },
+      { q: "Which moving object can do more work than an identical slower object?", opts: ["The heavier one only", "The faster one", "The smaller one", "Both do equal work"], ans: 1 }
+    ]
+  },
+  {
+    id: "potential",
+    title: "4. Potential Energy & Conservation",
+    questions: [
+      { q: "Energy present in an object by virtue of its position or configuration is called:", opts: ["Kinetic energy", "Potential energy", "Heat energy", "Power"], ans: 1 },
+      { q: "A stretched rubber band stores energy as:", opts: ["Kinetic energy", "Potential energy", "Light energy", "Sound energy"], ans: 1 },
+      { q: "What is the expression for gravitational potential energy at height h?", opts: ["½ mv²", "mgh", "mg / h", "F / s"], ans: 1 },
+      { q: "Find the potential energy of a 10 kg object at a height of 6 m (g = 9.8 m/s²).", opts: ["60 J", "588 J", "58.8 J", "600 J"], ans: 1 },
+      { q: "A 12 kg object has 480 J of potential energy (g = 10 m/s²). What is its height?", opts: ["2 m", "4 m", "6 m", "8 m"], ans: 1 },
+      { q: "Work done by gravity on a raised object depends on:", opts: ["The path taken", "Vertical height difference", "Horizontal distance", "Time taken"], ans: 1 },
+      { q: "According to the Law of Conservation of Energy, energy can:", opts: ["Be created easily", "Be destroyed", "Only be transformed from one form to another", "Never change form"], ans: 2 },
+      { q: "During the free fall of an object (ignoring air resistance), as potential energy decreases, kinetic energy:", opts: ["Decreases equally", "Increases equally", "Stays zero", "Disappears"], ans: 1 },
+      { q: "For a freely falling object, the total mechanical energy (mgh + ½mv²) at all points is:", opts: ["Zero", "Increasing", "Constant", "Decreasing"], ans: 2 },
+      { q: "Just before a freely falling object hits the ground, its kinetic energy is:", opts: ["Zero", "Minimum", "Largest (maximum)", "Negative"], ans: 2 },
+      { q: "When an arrow is released from a stretched bow, potential energy converts into:", opts: ["Chemical energy", "Kinetic energy", "Heat energy", "Electrical energy"], ans: 1 },
+      { q: "A 40 kg object is raised to 5 m (g = 10 m/s²). Its potential energy is:", opts: ["200 J", "2000 J", "1000 J", "400 J"], ans: 1 }
+    ]
+  },
+  {
+    id: "power",
+    title: "5. Rate of Doing Work (Power)",
+    questions: [
+      { q: "Power is defined as:", opts: ["Force × displacement", "Rate of doing work", "Total energy stored", "Work × time"], ans: 1 },
+      { q: "What is the formula for power (P)?", opts: ["P = W × t", "P = W / t", "P = t / W", "P = F × t"], ans: 1 },
+      { q: "The SI unit of power is:", opts: ["Joule (J)", "Newton (N)", "Watt (W)", "Kilogram (kg)"], ans: 2 },
+      { q: "1 watt (1 W) is equal to:", opts: ["1 J/s", "1 J × s", "1 N/s", "1000 J/s"], ans: 0 },
+      { q: "1 kilowatt (1 kW) equals:", opts: ["100 W", "500 W", "1000 W", "10,000 W"], ans: 2 },
+      { q: "The unit 'watt' is named in honour of:", opts: ["James Prescott Joule", "James Watt", "Isaac Newton", "Galileo"], ans: 1 },
+      { q: "A lamp consumes 1000 J of electrical energy in 10 s. What is its power?", opts: ["10 W", "100 W", "1000 W", "10,000 W"], ans: 1 },
+      { q: "Girl A (400 N) climbs 8 m in 20 s. What is her power?", opts: ["80 W", "160 W", "320 W", "64 W"], ans: 1 },
+      { q: "Girl B (400 N) climbs 8 m in 50 s. What is her power?", opts: ["160 W", "64 W", "80 W", "32 W"], ans: 1 },
+      { q: "Average power is obtained by dividing total energy consumed by:", opts: ["Total distance", "Total time taken", "Total force", "Mass"], ans: 1 }
+    ]
+  }
+];
+
+var currentTopic = null;
+var shuffledQuestions = [];
+var studentName = "";
+var studentDistrict = "";
+var currentIndex = 0;
+var userAnswers = [];
+var score = 0;
+var timerInterval = null;
+var timeLeft = 30;
+
+function rbShuffleArray(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = a[i];
+    a[i] = a[j];
+    a[j] = temp;
+  }
+  return a;
+}
+
+function rbPrepareShuffledQuestions(topic) {
+  var qs = rbShuffleArray(topic.questions);
+  var result = [];
+  for (var i = 0; i < qs.length; i++) {
+    var orig = qs[i];
+    var correctText = orig.opts[orig.ans];
+    var newOpts = rbShuffleArray(orig.opts);
+    var newAns = newOpts.indexOf(correctText);
+    result.push({
+      q: orig.q,
+      opts: newOpts,
+      ans: newAns
+    });
+  }
+  return result;
+}
+
+function rbInitTopics() {
+  var container = document.getElementById("rb-topic-list");
+  container.innerHTML = "";
+  for (var i = 0; i < rbQuizData.length; i++) {
+    (function(idx) {
+      var topic = rbQuizData[idx];
+      var card = document.createElement("div");
+      card.className = "rb-topic-card";
+      card.innerHTML = "<h3>" + topic.title + "</h3><p>" + topic.questions.length + " Questions | 30s each</p>";
+      card.onclick = function() { rbSelectTopic(idx); };
+      container.appendChild(card);
+    })(i);
+  }
+}
+
+function rbShowTopics() {
+  clearInterval(timerInterval);
+  document.getElementById("rb-screen-topics").classList.remove("rb-hidden");
+  document.getElementById("rb-screen-login").classList.add("rb-hidden");
+  document.getElementById("rb-screen-quiz").classList.add("rb-hidden");
+  document.getElementById("rb-screen-result").classList.add("rb-hidden");
+}
+
+function rbSelectTopic(idx) {
+  currentTopic = rbQuizData[idx];
+  document.getElementById("rb-selected-topic-title").textContent = currentTopic.title;
+  document.getElementById("rb-screen-topics").classList.add("rb-hidden");
+  document.getElementById("rb-screen-login").classList.remove("rb-hidden");
+}
+
+function rbStartQuiz() {
+  studentName = document.getElementById("rb-student-name").value.trim();
+  studentDistrict = document.getElementById("rb-student-district").value.trim();
+  if (!studentName || !studentDistrict) {
+    alert("Please enter both your Name and District to start the quiz.");
+    return;
+  }
+  shuffledQuestions = rbPrepareShuffledQuestions(currentTopic);
+  currentIndex = 0;
+  userAnswers = [];
+  for (var i = 0; i < shuffledQuestions.length; i++) {
+    userAnswers.push(null);
+  }
+  score = 0;
+  document.getElementById("rb-screen-login").classList.add("rb-hidden");
+  document.getElementById("rb-screen-quiz").classList.remove("rb-hidden");
+  rbLoadQuestion();
+}
+
+function rbLoadQuestion() {
+  clearInterval(timerInterval);
+  var qObj = shuffledQuestions[currentIndex];
+  var total = shuffledQuestions.length;
+
+  document.getElementById("rb-q-progress").textContent = "Q: " + (currentIndex + 1) + "/" + total;
+  document.getElementById("rb-live-score").textContent = "Score: " + score;
+  document.getElementById("rb-q-text").textContent = (currentIndex + 1) + ". " + qObj.q;
+
+  var optsContainer = document.getElementById("rb-options-container");
+  optsContainer.innerHTML = "";
+  var feedbackBox = document.getElementById("rb-feedback-box");
+  feedbackBox.classList.add("rb-hidden");
+
+  var alreadyAnswered = (userAnswers[currentIndex] !== null);
+
+  for (var i = 0; i < qObj.opts.length; i++) {
+    (function(optIdx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rb-option";
+      btn.textContent = String.fromCharCode(65 + optIdx) + ". " + qObj.opts[optIdx];
+      if (alreadyAnswered) {
+        btn.disabled = true;
+        if (optIdx === qObj.ans) btn.classList.add("correct");
+        else if (optIdx === userAnswers[currentIndex]) btn.classList.add("wrong");
+      } else {
+        btn.onclick = function() { rbSelectOption(optIdx); };
+      }
+      optsContainer.appendChild(btn);
+    })(i);
+  }
+
+  if (alreadyAnswered) {
+    rbShowFeedback(userAnswers[currentIndex] === qObj.ans);
+  }
+
+  document.getElementById("rb-btn-prev").disabled = (currentIndex === 0);
+  if (currentIndex === total - 1) {
+    document.getElementById("rb-btn-next").classList.add("rb-hidden");
+    document.getElementById("rb-btn-submit").classList.remove("rb-hidden");
+  } else {
+    document.getElementById("rb-btn-next").classList.remove("rb-hidden");
+    document.getElementById("rb-btn-submit").classList.add("rb-hidden");
+  }
+
+  timeLeft = 30;
+  document.getElementById("rb-timer").textContent = "Time: " + timeLeft + "s";
+  if (!alreadyAnswered) {
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById("rb-timer").textContent = "Time: " + timeLeft + "s";
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        if (currentIndex < total - 1) {
+          currentIndex++;
+          rbLoadQuestion();
+        } else {
+          rbSubmitQuiz();
+        }
+      }
+    }, 1000);
+  }
+}
+
+function rbSelectOption(selectedIdx) {
+  if (userAnswers[currentIndex] !== null) return;
+  clearInterval(timerInterval);
+  userAnswers[currentIndex] = selectedIdx;
+  var qObj = shuffledQuestions[currentIndex];
+  var buttons = document.querySelectorAll("#rb-options-container .rb-option");
+
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].disabled = true;
+    if (i === qObj.ans) buttons[i].classList.add("correct");
+    else if (i === selectedIdx) buttons[i].classList.add("wrong");
+  }
+
+  var isCorrect = (selectedIdx === qObj.ans);
+  if (isCorrect) score++;
+  document.getElementById("rb-live-score").textContent = "Score: " + score;
+  rbShowFeedback(isCorrect);
+}
+
+function rbShowFeedback(isCorrect) {
+  var fb = document.getElementById("rb-feedback-box");
+  fb.classList.remove("rb-hidden", "ok", "bad");
+  if (isCorrect) {
+    fb.classList.add("ok");
+    fb.textContent = "Correct Answer!";
+  } else {
+    fb.classList.add("bad");
+    fb.textContent = "Wrong Answer! The correct option is highlighted in green.";
+  }
+}
+
+function rbPrevQuestion() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    rbLoadQuestion();
+  }
+}
+
+function rbNextQuestion() {
+  if (currentIndex < shuffledQuestions.length - 1) {
+    currentIndex++;
+    rbLoadQuestion();
+  }
+}
+
+function rbSubmitQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById("rb-screen-quiz").classList.add("rb-hidden");
+  document.getElementById("rb-screen-result").classList.remove("rb-hidden");
+
+  var total = shuffledQuestions.length;
+  var pct = Math.round((score / total) * 100);
+
+  document.getElementById("rb-res-student").textContent = studentName + " (" + studentDistrict + ") — " + currentTopic.title;
+  document.getElementById("rb-res-score").textContent = "Score: " + score + " / " + total + " (" + pct + "%)";
+
+  var certBtn = document.getElementById("rb-btn-cert");
+  if (pct > 50) certBtn.classList.remove("rb-hidden");
+  else certBtn.classList.add("rb-hidden");
+
+  var rev = document.getElementById("rb-review-container");
+  rev.innerHTML = "";
+  for (var idx = 0; idx < shuffledQuestions.length; idx++) {
+    var qObj = shuffledQuestions[idx];
+    var uAns = userAnswers[idx];
+    var div = document.createElement("div");
+    var cls = "r-skip";
+    var statusTxt = "Not Answered";
+    if (uAns !== null) {
+      if (uAns === qObj.ans) { cls = "r-correct"; statusTxt = "Correct"; }
+      else { cls = "r-wrong"; statusTxt = "Wrong"; }
+    }
+    div.className = "rb-review-item " + cls;
+    var yourChoice = (uAns !== null) ? qObj.opts[uAns] : "None (Skipped/Timeout)";
+    var htmlStr = "<div><strong>" + (idx + 1) + ". " + qObj.q + "</strong></div>" +
+                  "<div>Your Answer: <span style='font-weight:bold;'>" + yourChoice + "</span> (" + statusTxt + ")</div>";
+    if (uAns !== null) {
+      htmlStr += "<div style='color:#137333;'><strong>Correct Answer:</strong> " + qObj.opts[qObj.ans] + "</div>";
+    }
+    div.innerHTML = htmlStr;
+    rev.appendChild(div);
+  }
+
+  var syncEl = document.getElementById("rb-sync-status");
+  if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+    syncEl.textContent = "Saving score to tracker...";
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: studentName,
+        district: studentDistrict,
+        topic: currentTopic.title,
+        score: score,
+        total: total,
+        percentage: pct
+      })
+    }).then(function() {
+      syncEl.textContent = "Score recorded in Google Sheet tracker!";
+    }).catch(function() {
+      syncEl.textContent = "Could not connect to Google Sheet tracker.";
+    });
+  } else {
+    syncEl.textContent = "";
+  }
+}
+
+function rbDownloadCertificate() {
+  var canvas = document.getElementById("rb-cert-canvas");
+  var ctx = canvas.getContext("2d");
+  var total = shuffledQuestions.length;
+  var pct = Math.round((score / total) * 100);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, 900, 600);
+
+  ctx.strokeStyle = "#1a73e8";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(20, 20, 860, 560);
+  ctx.strokeStyle = "#fbbc04";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(36, 36, 828, 528);
+
+  ctx.fillStyle = "#0d47a1";
+  ctx.font = "bold 40px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText("CERTIFICATE OF APPRECIATION", 450, 120);
+
+  ctx.fillStyle = "#444444";
+  ctx.font = "22px Arial, sans-serif";
+  ctx.fillText("This is to certify that", 450, 185);
+
+  ctx.fillStyle = "#188038";
+  ctx.font = "bold 36px Georgia, serif";
+  ctx.fillText(studentName.toUpperCase(), 450, 240);
+
+  ctx.fillStyle = "#333333";
+  ctx.font = "20px Arial, sans-serif";
+  ctx.fillText("of " + studentDistrict + " District", 450, 280);
+  ctx.fillText("has successfully completed the online quiz on", 450, 330);
+
+  ctx.fillStyle = "#0d47a1";
+  ctx.font = "bold 24px Arial, sans-serif";
+  ctx.fillText("WORK AND ENERGY — " + currentTopic.title, 450, 375);
+
+  ctx.fillStyle = "#222222";
+  ctx.font = "bold 22px Arial, sans-serif";
+  ctx.fillText("with a score of " + score + "/" + total + " (" + pct + "%)", 450, 425);
+
+  ctx.fillStyle = "#0d47a1";
+  ctx.font = "bold 18px Arial, sans-serif";
+  ctx.fillText("ISSUED BY https://tenthquiz.blogspot.com", 450, 505);
+
+  var link = document.createElement("a");
+  link.download = studentName.replace(/\s+/g, "_") + "_WorkAndEnergy_Certificate.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+rbInitTopics();
+/*]]>*/
+</script>
+</div>
